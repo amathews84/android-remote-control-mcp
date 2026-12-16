@@ -63,11 +63,13 @@ adb shell settings put secure enabled_notification_listeners \
   <app-id>/com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService
 ```
 
+The [app list permission](permissions.md) that some phones have is not among these commands, so on those phones you grant it in the app, under Settings, Permissions, Installed app list, which is the only row they show for it.
+
 Shizuku access is needed only for elevated shell commands through Shizuku, and besides granting it in the app, under Settings, Shell, Grant access, or in the Shizuku app, you can grant it with `adb shell pm grant <app-id> moe.shizuku.manager.permission.API_V23` and then restart Shizuku, which reads it only when it starts. Shizuku connects only to an app process started while elevated commands were on, so after turning them on, tap Restart app in Settings, Shell, while `su` access is granted by your root manager the first time the app runs `su`.
 
 ### Everything in one script
 
-The script below grants the runtime permissions of every tool and turns on both special accesses, with `APP_ID` set to the build you installed, and the commands after it check that the grants took effect.
+The script below grants the runtime permissions of every tool, except the app list permission of the phones that have one, and turns on both special accesses, with `APP_ID` set to the build you installed, and the commands after it check that the grants took effect.
 
 ```bash
 #!/usr/bin/env bash
@@ -131,6 +133,8 @@ adb shell am broadcast \
   --es binding_address "0.0.0.0" \
   --ei port 8080 \
   --ez auto_start_on_boot true \
+  --ez tool_call_indicator_enabled true \
+  --ei tool_call_indicator_wait_seconds 15 \
   --ez hide_from_recents false \
   --ez https_enabled false \
   --es certificate_source "AUTO_GENERATED" \
@@ -166,6 +170,8 @@ Authentication is controlled by `--ez bearer_token_enabled <bool>` and `--ez oau
 | `binding_address` | string | `127.0.0.1`, `0.0.0.0` or an IP address of the phone |
 | `port` | int | The server port, from 1 to 65535 |
 | `auto_start_on_boot` | boolean | Starts the server when the phone boots |
+| `tool_call_indicator_enabled` | boolean | Shows the tool-call banner |
+| `tool_call_indicator_wait_seconds` | int | How long the waiting banner stays up after the last tool call, from 0 to 60 seconds, any whole number and not only the steps of the slider |
 | `hide_from_recents` | boolean | Leaves the app out of the recent apps screen |
 | `https_enabled` | boolean | Turns HTTPS on |
 | `certificate_source` | string | `AUTO_GENERATED` or `CUSTOM` |

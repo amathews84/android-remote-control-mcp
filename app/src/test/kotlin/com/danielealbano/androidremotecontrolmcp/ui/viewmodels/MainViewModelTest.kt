@@ -20,6 +20,7 @@ import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reaso
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.DOWNLOAD_TIMEOUT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.FILE_SIZE_LIMIT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.PORT_OUT_OF_RANGE
+import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.TOOL_CALL_INDICATOR_WAIT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.StorageLocation
 import com.danielealbano.androidremotecontrolmcp.data.model.ToolPermissionsConfig
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelEndpoint
@@ -36,6 +37,7 @@ import com.danielealbano.androidremotecontrolmcp.services.mcp.McpServerService
 import com.danielealbano.androidremotecontrolmcp.services.power.BatteryOptimizationManager
 import com.danielealbano.androidremotecontrolmcp.services.storage.StorageLocationProvider
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.TunnelManager
+import com.danielealbano.androidremotecontrolmcp.utils.AppListPermissions
 import com.danielealbano.androidremotecontrolmcp.utils.CalendarPermissions
 import com.danielealbano.androidremotecontrolmcp.utils.CallsPermissions
 import com.danielealbano.androidremotecontrolmcp.utils.PermissionUtils
@@ -1208,6 +1210,45 @@ class MainViewModelTest {
             assertEquals(UiText(R.string.storage_download_timeout_required), viewModel.downloadTimeoutError.value)
         }
 
+    @Test
+    fun `tool-call indicator reflects off-step ADB value without rewriting it`() =
+        runTest {
+            advanceUntilIdle()
+            assertEquals(15, viewModel.serverConfig.value.toolCallIndicatorWaitSeconds)
+
+            configFlow.value = configFlow.value.copy(toolCallIndicatorWaitSeconds = 32)
+            advanceUntilIdle()
+
+            assertEquals(32, viewModel.serverConfig.value.toolCallIndicatorWaitSeconds)
+            coVerify(exactly = 0) { settingsRepository.updateToolCallIndicatorWaitSeconds(any()) }
+        }
+
+    @Test
+    fun `tool-call indicator persists explicitly selected slider values`() =
+        runTest {
+            advanceUntilIdle()
+            for (seconds in listOf(0, 25, 60)) {
+                every { settingsRepository.validateToolCallIndicatorWaitSeconds(seconds) } returns
+                    Result.success(seconds)
+                viewModel.updateToolCallIndicatorWaitSeconds(seconds)
+                advanceUntilIdle()
+                coVerify(exactly = 1) { settingsRepository.updateToolCallIndicatorWaitSeconds(seconds) }
+            }
+        }
+
+    @Test
+    fun `tool-call indicator does not persist out-of-range values`() =
+        runTest {
+            advanceUntilIdle()
+            every { settingsRepository.validateToolCallIndicatorWaitSeconds(61) } returns
+                invalidSetting(TOOL_CALL_INDICATOR_WAIT_OUT_OF_RANGE, "Out of range", 0, 60)
+
+            viewModel.updateToolCallIndicatorWaitSeconds(61)
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { settingsRepository.updateToolCallIndicatorWaitSeconds(any()) }
+        }
+
     // ─── Device Slug Tests ──────────────────────────────────────────────
 
     @Test
@@ -1311,7 +1352,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             every { CallsPermissions.isCallsPermissionGranted(context) } returns false
             every { CallsPermissions.isCallingSupported(context) } returns false
@@ -1339,7 +1381,7 @@ class MainViewModelTest {
                 unmockkStatic(androidx.core.content.ContextCompat::class)
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1351,7 +1393,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             every { CallsPermissions.isCallsPermissionGranted(context) } returns false
             every { CallsPermissions.isCallingSupported(context) } returns false
@@ -1378,7 +1421,7 @@ class MainViewModelTest {
                 unmockkStatic(androidx.core.content.ContextCompat::class)
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1390,7 +1433,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             try {
                 every { PermissionUtils.isAccessibilityServiceEnabled(context, any()) } returns false
@@ -1418,7 +1462,7 @@ class MainViewModelTest {
             } finally {
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1431,7 +1475,8 @@ class MainViewModelTest {
             val channelStatus = MutableStateFlow<ChannelConnectionStatus>(ChannelConnectionStatus.Idle)
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             mockkObject(EventChannelService.Companion)
             mockkConstructor(Intent::class)
@@ -1462,7 +1507,7 @@ class MainViewModelTest {
                 unmockkObject(EventChannelService.Companion)
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1474,7 +1519,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             try {
                 every { PermissionUtils.isAccessibilityServiceEnabled(context, any()) } returns false
                 every { PermissionUtils.isNotificationPermissionGranted(context) } returns false
@@ -1499,7 +1545,7 @@ class MainViewModelTest {
             } finally {
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1513,7 +1559,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             every { CallsPermissions.isCallsPermissionGranted(context) } returns false
             every { CallsPermissions.isCallingSupported(context) } returns false
@@ -1535,7 +1582,7 @@ class MainViewModelTest {
             } finally {
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 
@@ -1547,7 +1594,8 @@ class MainViewModelTest {
             val context = mockk<Context>()
             mockkObject(PermissionUtils)
             mockkObject(CallsPermissions)
-            mockkObject(CalendarPermissions)
+            mockkObject(CalendarPermissions, AppListPermissions)
+            every { AppListPermissions.status(context) } returns AppListPermissions.Status.NOT_REQUIRED
             every { CalendarPermissions.isCalendarPermissionGranted(context) } returns false
             every { CallsPermissions.isCallsPermissionGranted(context) } returns false
             every { CallsPermissions.isCallingSupported(context) } returns false
@@ -1573,7 +1621,7 @@ class MainViewModelTest {
             } finally {
                 unmockkObject(PermissionUtils)
                 unmockkObject(CallsPermissions)
-                unmockkObject(CalendarPermissions)
+                unmockkObject(CalendarPermissions, AppListPermissions)
             }
         }
 

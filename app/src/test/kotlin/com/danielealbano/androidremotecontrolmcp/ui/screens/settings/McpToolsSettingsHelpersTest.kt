@@ -41,6 +41,7 @@ class McpToolsSettingsHelpersTest {
                 contacts = true,
                 calls = false,
                 calendar = false,
+                appList = true,
             )
         assertTrue(isPermissionGranted(OptionalToolPermission.CONTACTS, granted))
         assertFalse(isPermissionGranted(OptionalToolPermission.LOCATION, granted))
@@ -63,6 +64,7 @@ class McpToolsSettingsHelpersTest {
                 contacts = false,
                 calls = true,
                 calendar = false,
+                appList = true,
             )
         assertTrue(isPermissionGranted(OptionalToolPermission.CALLS, granted))
         assertFalse(isPermissionGranted(OptionalToolPermission.CALLS, granted - OptionalToolPermission.CALLS))
@@ -87,8 +89,23 @@ class McpToolsSettingsHelpersTest {
                 contacts = false,
                 calls = false,
                 calendar = true,
+                appList = true,
             )
         assertTrue(isPermissionGranted(OptionalToolPermission.CALENDAR, granted))
         assertFalse(isPermissionGranted(OptionalToolPermission.CALENDAR, granted - OptionalToolPermission.CALENDAR))
+    }
+
+    @Test
+    fun `a category is hidden only when every one of its tools misses its permission`() {
+        fun names(header: Int) = ALL_TOOL_CATEGORIES.single { it.header == header }.tools.map { it.toolName }
+        val nothingGranted: (OptionalToolPermission) -> Boolean = { false }
+        val everythingGranted: (OptionalToolPermission) -> Boolean = { true }
+
+        // App management: only list_apps needs a permission, so its tool row carries the note, not the category
+        assertFalse(isCategoryHiddenByPermissions(names(R.string.mcp_tools_category_app_management), nothingGranted))
+        assertTrue(isCategoryHiddenByPermissions(names(R.string.mcp_tools_category_camera), nothingGranted))
+        assertFalse(isCategoryHiddenByPermissions(names(R.string.mcp_tools_category_camera), everythingGranted))
+        assertFalse(isCategoryHiddenByPermissions(names(R.string.mcp_tools_category_touch), nothingGranted))
+        assertFalse(isCategoryHiddenByPermissions(emptyList(), nothingGranted))
     }
 }

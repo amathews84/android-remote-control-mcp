@@ -13,6 +13,8 @@ Every setting lives in the app, grouped by screen under Settings, and most of th
 | Public URL override | Empty, so detected from each request | A fixed public host for the OAuth metadata and the links |
 | HTTPS | Off | HTTPS with a self-signed certificate generated for a hostname you choose, or with a `.p12` or `.pfx` certificate you upload |
 | Auto-start on Boot | Off | Starts the server when the phone boots |
+| Show tool-call indicator | On | Shows a banner at the top of the screen with what each tool call does, such as Taking a screenshot or Opening Calculator, and between calls a waiting banner for the time below, from the next start of the server |
+| Banner wait (seconds) | 15 | How long the waiting banner stays up after the last tool call ends, set with a slider from 0 to 60 seconds in steps of 5, where 0 hides the banner as soon as the call ends, from the next start of the server |
 | Device Slug | Empty | Adds an id to the tool names, so `pixel7` turns `android_tap` into `android_pixel7_tap` |
 | Tool Permissions | Everything on, except `android_wake_screen` | Turns single tools and parameters on and off, in Settings, MCP Tools |
 

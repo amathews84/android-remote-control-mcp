@@ -73,6 +73,7 @@ class AdbConfigHandler(
         applyBindingAddress(intent)
         applyPort(intent)
         applyAutoStartOnBoot(intent)
+        applyAutoStartOnAppOpen(intent)
         applyAutoStopAfterInactivity(intent)
         applyHideFromRecents(context, intent)
         applyToolCallIndicator(intent)
@@ -96,6 +97,7 @@ class AdbConfigHandler(
         applyAllowUnverifiedHttpsCerts(intent)
         applyBlockLocalNetworkDownloads(intent)
         applyDownloadTimeout(intent)
+        applyScreenAwakeTimeout(intent)
         applyDeviceSlug(intent)
         applyToolPermissions(intent)
         shellAdbConfigApplier.apply(intent)
@@ -216,6 +218,13 @@ class AdbConfigHandler(
         val value = intent.getBooleanExtra(EXTRA_AUTO_START_ON_BOOT, false)
         settingsRepository.updateAutoStartOnBoot(value)
         Log.i(TAG, "Auto-start on boot updated to $value")
+    }
+
+    private suspend fun applyAutoStartOnAppOpen(intent: Intent) {
+        if (!intent.hasExtra(EXTRA_AUTO_START_ON_APP_OPEN)) return
+        val value = intent.getBooleanExtra(EXTRA_AUTO_START_ON_APP_OPEN, false)
+        settingsRepository.updateAutoStartOnAppOpen(value)
+        Log.i(TAG, "Auto-start on app open updated to $value")
     }
 
     private suspend fun applyAutoStopAfterInactivity(intent: Intent) {
@@ -455,6 +464,18 @@ class AdbConfigHandler(
         )
     }
 
+    private suspend fun applyScreenAwakeTimeout(intent: Intent) {
+        if (!intent.hasExtra(EXTRA_SCREEN_AWAKE_TIMEOUT_SECONDS)) return
+        val value = intent.getIntExtra(EXTRA_SCREEN_AWAKE_TIMEOUT_SECONDS, -1)
+        settingsRepository.validateScreenAwakeTimeout(value).fold(
+            onSuccess = {
+                settingsRepository.updateScreenAwakeTimeout(it)
+                Log.i(TAG, "Screen-awake timeout updated to ${it}s")
+            },
+            onFailure = { Log.w(TAG, "Ignoring invalid screen_awake_timeout_seconds $value: ${it.message}") },
+        )
+    }
+
     private suspend fun applyDeviceSlug(intent: Intent) {
         if (!intent.hasExtra(EXTRA_DEVICE_SLUG)) return
         val value = intent.getStringExtra(EXTRA_DEVICE_SLUG) ?: ""
@@ -530,6 +551,7 @@ class AdbConfigHandler(
         internal const val EXTRA_BINDING_ADDRESS = "binding_address"
         internal const val EXTRA_PORT = "port"
         internal const val EXTRA_AUTO_START_ON_BOOT = "auto_start_on_boot"
+        internal const val EXTRA_AUTO_START_ON_APP_OPEN = "auto_start_on_app_open"
         internal const val EXTRA_AUTO_STOP_AFTER_INACTIVITY_MINUTES = "auto_stop_after_inactivity_minutes"
         internal const val EXTRA_HIDE_FROM_RECENTS = "hide_from_recents"
         internal const val EXTRA_TOOL_CALL_INDICATOR_ENABLED = "tool_call_indicator_enabled"
@@ -555,6 +577,7 @@ class AdbConfigHandler(
         internal const val EXTRA_ALLOW_UNVERIFIED_HTTPS_CERTS = "allow_unverified_https_certs"
         internal const val EXTRA_BLOCK_LOCAL_NETWORK_DOWNLOADS = "block_local_network_downloads"
         internal const val EXTRA_DOWNLOAD_TIMEOUT_SECONDS = "download_timeout_seconds"
+        internal const val EXTRA_SCREEN_AWAKE_TIMEOUT_SECONDS = "screen_awake_timeout_seconds"
         internal const val EXTRA_DEVICE_SLUG = "device_slug"
         internal const val EXTRA_TOOL_PERMISSIONS = "tool_permissions"
         internal const val EXTRA_STORAGE_LOCATION_ID = "storage_location_id"

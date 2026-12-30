@@ -216,7 +216,8 @@
     <string name="device_slug_error_invalid">डिव्हाइस स्लगमध्ये फक्त अक्षरे, अंक आणि अंडरस्कोअर असू शकतात</string>
     <string name="config_token_show">टोकन दाखवा</string>
     <string name="config_token_hide">टोकन लपवा</string>
-    <string name="config_auto_start_label">बूट झाल्यावर आपोआप सुरू करा</string>
+    <string name="config_auto_start_label">बूट झाल्यावर ऑटो-स्टार्ट</string>
+    <string name="config_auto_start_on_app_open_label">अ‍ॅप उघडल्यावर ऑटो-स्टार्ट</string>
     <string name="config_auto_stop_label">निष्क्रियतेनंतर आपोआप थांबवा</string>
     <string name="config_auto_stop_description">इतक्या वेळेत कोणताही टूल कॉल किंवा शेल कमांड रन न झाल्यास MCP सर्व्हर थांबवते.</string>
     <string name="auto_stop_off">बंद</string>
@@ -333,6 +334,11 @@
     <string name="tool_call_action_respond_to_calendar_event">कॅलेंडर निमंत्रणाला प्रतिसाद देत आहे</string>
     <string name="tool_call_action_open_named_app">%1$s उघडत आहे</string>
     <string name="tool_call_action_generic">टूल वापरत आहे</string>
+    <string name="log_screen_awake_timeout_changed">स्क्रीन चालू ठेवण्याची वेळ %1$s वरून %2$s सेकंद झाली</string>
+    <string name="config_screen_awake_timeout_label">स्क्रीन चालू ठेवण्याची वेळ</string>
+    <string name="config_screen_awake_timeout_description">डीफॉल्टनुसार बंद. सक्षम केल्यावर, आधीच चालू आणि अनलॉक असलेली स्क्रीन MCP कॉलदरम्यान आणि शेवटच्या कॉलनंतर निवडलेल्या कालावधीसाठी चालू राहते. डिव्हाइस जागे किंवा अनलॉक होत नाही. सर्व्हर रीस्टार्ट केल्यावर लागू होते.</string>
+    <string name="validation_screen_awake_timeout_not_a_number">सेकंदांची पूर्णांक संख्या एंटर करा.</string>
+    <string name="validation_screen_awake_timeout_range">%1$d (बंद) किंवा %2$d ते %3$d यांदरम्यानची संख्या एंटर करा.</string>
     <string name="config_https_enabled_label">HTTPS सुरू करा</string>
     <string name="config_certificate_title">HTTPS प्रमाणपत्र</string>
     <string name="config_cert_auto_generated">आपोआप तयार केलेले स्व-स्वाक्षरीचे</string>
@@ -552,7 +558,7 @@
     <string name="channel_endpoint_url_label">एंडपॉइंट URL</string>
     <string name="channel_endpoint_url_error_empty">एंडपॉइंट URL रिकामी असू शकत नाही</string>
     <string name="channel_auth_token_label">ऑथ टोकन</string>
-    <string name="channel_auto_start_label">बूट झाल्यावर आपोआप सुरू करा</string>
+    <string name="channel_auto_start_label">बूट झाल्यावर ऑटो-स्टार्ट</string>
     <string name="channel_auto_start_description">डिव्हाइस बूट झाल्यावर इव्हेंट चॅनल सुरू करा</string>
     <string name="channel_event_sources_section">इव्हेंट स्रोत</string>
     <string name="notification_filter_title">सूचना फिल्टर</string>
@@ -815,6 +821,7 @@
     <string name="log_specific_bind_address_changed">विशिष्ट बाइंड ॲड्रेस बदलला \'%1$s\' → \'%2$s\'</string>
     <string name="log_tunnel_local_port_changed">टनेलचा स्थानिक पोर्ट बदलला %1$s → %2$s</string>
     <string name="log_subject_auto_start">बूट झाल्यावर आपोआप सुरू करणे</string>
+    <string name="log_subject_auto_start_on_app_open">अ‍ॅप उघडल्यावर ऑटो-स्टार्ट</string>
     <string name="log_subject_hide_from_recents">अलीकडील ॲप्समधून लपवणे</string>
     <string name="log_subject_tool_call_indicator">टूल कॉल इंडिकेटर</string>
     <string name="log_certificate_source_changed">प्रमाणपत्राचा स्रोत बदलला %1$s → %2$s</string>

@@ -163,6 +163,11 @@ graph TB
    b. If enabled: starts `McpServerService` via `startForegroundService()`
    c. If disabled: does nothing
 
+### Auto-Start on App Open
+
+1. `MainActivity.onStart()` -> `AutoStartOnAppOpenViewModel.onScreenStarted()` -> `AppScreens.onStarted()` (app-wide count of the started `MainActivity` instances and approval screens, which call `AppScreens.track`): only a start while none is started opens the app; skipped once after an `onStop()` with `isChangingConfigurations` (a rotation, a fold, a theme switch), and when another of them is still started (going back to the `MainActivity` under a second instance or an approval screen, opened by a notification or the Server screen's pending-approvals button)
+2. Reads `ServerConfig`; if Auto-start on app open is on and `mcpStartAllowed` holds (the rule of the Start button: stopped or failed start, accessibility enabled, listener settings allowed), and a screen of the app is still started, sends `ACTION_START` to `McpServerService`
+
 ---
 
 ## Threading Model
@@ -205,6 +210,7 @@ graph TB
 - `ShizukuShellBackend`: `Mutex` around bind, spawn and release, and around `ShizukuHelperFailures`, which remembers that the helper did not start; connection callbacks act only for the current binding
 - `ShizukuProcessShells`: `ConcurrentHashMap` of running commands; each stops once (`AtomicBoolean`)
 - `ElevationApprovalCoordinatorImpl`: `ConcurrentHashMap` of pending answers plus a `StateFlow` of pending requests
+- `AppScreens` (the started `MainActivity` instances and approval screens, for Auto-start on app open): main thread only (`@MainThread`), fed by activity lifecycle callbacks
 - Accessibility node access: Must be on main thread (Android requirement)
 
 ---
@@ -455,6 +461,8 @@ flowchart TB
 Node IDs are deterministic hashes generated from the node's properties and parent chain. The `rootParentId` passed to `parseTree()` (e.g., `"root_w42"`) is the root of the hash chain, so identical nodes in different windows produce different IDs. The window ID is not appended as a visible suffix — it influences the hash internally. Example: `node_a1b2` (not `node_a1b2_w42`).
 
 The hash includes the bounds, so the app MUST NOT add or remove a window of its own per tool call: when a window is added or removed while a tool reads the screen, Android can report another window's offset, or empty bounds, for one node of that read, which changes its ID and those of its descendants, and a call with an ID read just before answers "not found". Measured on CI with stress loops: 4 and 11 misses in 5000 calls with the tool-call indicator added and removed per call, none in 10000 with it kept attached and shown or hidden with the view's alpha (with the window resizing to tool names of different widths about one call in three), and 2 in 5000 with it kept attached and hidden with `View.GONE`, which still creates and destroys the window's surface. `ToolCallIndicatorController` and `ToolCallIndicatorWindow` therefore attach the indicator's overlay once, hidden, while the server runs with the indicator on (turned off when the server stops or fails to start), and a tool call only changes the view's text and alpha.
+
+The opt-in screen-awake window follows the same lifetime rule: attach once for the enabled server and accessibility connection, then toggle only its keep-screen-on flag. It never requests waking or unlocking the display, and sleep or keyguard cancels its pending hold.
 
 The banner uses the action texts in `McpToolDisplayNames.kt`, not the names from the MCP Tools settings page. For `open_app` it may show an installed app's display name from Android's package manager, with control characters and line breaks turned into spaces, Unicode format characters (category Cf) dropped except the zero-width joiner and non-joiner that scripts need, and a label longer than 48 characters cut to 48 plus "…" (`installedAppLabel`). It never shows the raw package id. `get_screen_state` shows "Taking a screenshot" on a fresh read, with no cursor, while its `include_screenshot` parameter is enabled and parses as true the way the tool parses it, a `"true"` string included. The overlay keeps each running call's app label separate, so finishing another call cannot change it.
 

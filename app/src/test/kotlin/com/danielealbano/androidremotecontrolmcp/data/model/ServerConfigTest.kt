@@ -10,6 +10,11 @@ import org.junit.jupiter.api.Test
 
 @DisplayName("ServerConfig")
 class ServerConfigTest {
+    @Test
+    fun `screen awake is disabled by default`() {
+        assertEquals(0, ServerConfig().screenAwakeTimeoutSeconds)
+    }
+
     @Nested
     @DisplayName("default values")
     inner class DefaultValues {
@@ -35,6 +40,12 @@ class ServerConfigTest {
         fun `default auto start on boot is false`() {
             val config = ServerConfig()
             assertFalse(config.autoStartOnBoot)
+        }
+
+        @Test
+        fun `default auto start on app open is false`() {
+            val config = ServerConfig()
+            assertFalse(config.autoStartOnAppOpen)
         }
 
         @Test

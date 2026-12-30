@@ -216,7 +216,8 @@
     <string name="device_slug_error_invalid">デバイス スラッグに使用できるのは英字、数字、アンダースコアのみです</string>
     <string name="config_token_show">トークンを表示</string>
     <string name="config_token_hide">トークンを非表示</string>
-    <string name="config_auto_start_label">起動時に自動で開始</string>
+    <string name="config_auto_start_label">起動時に自動開始</string>
+    <string name="config_auto_start_on_app_open_label">アプリを開いたら自動開始</string>
     <string name="config_auto_stop_label">非アクティブ時の自動停止</string>
     <string name="config_auto_stop_description">この時間内にツール呼び出しもシェル コマンドも実行されない場合、MCP サーバーを停止します。</string>
     <string name="auto_stop_off">OFF</string>
@@ -331,6 +332,11 @@
     <string name="tool_call_action_respond_to_calendar_event">カレンダーの招待に返信中</string>
     <string name="tool_call_action_open_named_app">%1$s を開いています</string>
     <string name="tool_call_action_generic">ツールを使用中</string>
+    <string name="log_screen_awake_timeout_changed">画面の点灯維持時間を %1$s 秒から %2$s 秒に変更しました</string>
+    <string name="config_screen_awake_timeout_label">画面の点灯維持時間</string>
+    <string name="config_screen_awake_timeout_description">既定では無効です。有効にすると、すでに点灯してロック解除されている画面を、MCP 呼び出し中と最後の呼び出し後に選択した時間だけ点灯させておきます。端末のスリープ解除やロック解除は行いません。サーバーの再起動後に適用されます。</string>
+    <string name="validation_screen_awake_timeout_not_a_number">秒数を整数で入力してください。</string>
+    <string name="validation_screen_awake_timeout_range">%1$d（無効）または%2$d～%3$dの数値を入力してください。</string>
     <string name="config_https_enabled_label">HTTPS を有効にする</string>
     <string name="config_certificate_title">HTTPS 証明書</string>
     <string name="config_cert_auto_generated">自動生成の自己署名</string>
@@ -809,6 +815,7 @@
     <string name="log_specific_bind_address_changed">指定のバインド アドレスを変更しました: 「%1$s」→「%2$s」</string>
     <string name="log_tunnel_local_port_changed">トンネルのローカルポートを変更しました: %1$s → %2$s</string>
     <string name="log_subject_auto_start">起動時の自動開始</string>
+    <string name="log_subject_auto_start_on_app_open">アプリを開いたら自動開始</string>
     <string name="log_subject_hide_from_recents">最近使ったアプリに表示しない</string>
     <string name="log_subject_tool_call_indicator">ツール呼び出しインジケーター</string>
     <string name="log_certificate_source_changed">証明書の取得元を変更しました: %1$s → %2$s</string>

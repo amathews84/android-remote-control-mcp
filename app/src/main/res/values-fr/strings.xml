@@ -217,6 +217,7 @@
     <string name="config_token_show">Afficher le jeton</string>
     <string name="config_token_hide">Masquer le jeton</string>
     <string name="config_auto_start_label">Lancer au démarrage</string>
+    <string name="config_auto_start_on_app_open_label">Lancer à l\'ouverture de l\'appli</string>
     <string name="config_auto_stop_label">Arrêt auto après inactivité</string>
     <string name="config_auto_stop_description">Arrête le serveur MCP lorsqu\'aucun appel d\'outil ni aucune commande shell n\'est exécuté pendant cette durée.</string>
     <string name="auto_stop_off">Désactivé</string>
@@ -335,6 +336,11 @@
     <string name="tool_call_action_respond_to_calendar_event">Réponse à une invitation d\'agenda</string>
     <string name="tool_call_action_open_named_app">Ouverture de %1$s</string>
     <string name="tool_call_action_generic">Utilisation d\'un outil</string>
+    <string name="log_screen_awake_timeout_changed">Maintien de l’écran allumé : de %1$s à %2$s s</string>
+    <string name="config_screen_awake_timeout_label">Maintien de l’écran allumé</string>
+    <string name="config_screen_awake_timeout_description">Désactivé par défaut. Si cette option est activée, elle maintient un écran déjà allumé et déverrouillé pendant les appels MCP et durant la période choisie après le dernier appel. Ne réveille ni ne déverrouille l’appareil. Prend effet au redémarrage du serveur.</string>
+    <string name="validation_screen_awake_timeout_not_a_number">Saisissez un nombre entier de secondes.</string>
+    <string name="validation_screen_awake_timeout_range">Saisissez %1$d (désactivé) ou un nombre compris entre %2$d et %3$d.</string>
     <string name="config_https_enabled_label">Activer HTTPS</string>
     <string name="config_certificate_title">Certificat HTTPS</string>
     <string name="config_cert_auto_generated">Autosigné généré automatiquement</string>
@@ -821,6 +827,7 @@
     <string name="log_specific_bind_address_changed">Adresse de liaison spécifique modifiée : « %1$s » → « %2$s »</string>
     <string name="log_tunnel_local_port_changed">Port local du tunnel modifié : %1$s → %2$s</string>
     <string name="log_subject_auto_start">Lancement automatique au démarrage</string>
+    <string name="log_subject_auto_start_on_app_open">Lancer à l\'ouverture de l\'appli</string>
     <string name="log_subject_hide_from_recents">Masquage dans les applis récentes</string>
     <string name="log_subject_tool_call_indicator">Indicateur d\'appel d\'outil</string>
     <string name="log_certificate_source_changed">Source du certificat modifiée : %1$s → %2$s</string>

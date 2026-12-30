@@ -216,7 +216,8 @@
     <string name="device_slug_error_invalid">Короткое имя устройства может содержать только буквы, цифры и знаки подчеркивания</string>
     <string name="config_token_show">Показать токен</string>
     <string name="config_token_hide">Скрыть токен</string>
-    <string name="config_auto_start_label">Автозапуск при включении</string>
+    <string name="config_auto_start_label">Автозапуск при загрузке</string>
+    <string name="config_auto_start_on_app_open_label">Автозапуск при открытии приложения</string>
     <string name="config_auto_stop_label">Автоостановка при бездействии</string>
     <string name="config_auto_stop_description">Останавливает MCP-сервер, если в течение этого времени не выполняется ни один вызов инструмента или команда shell.</string>
     <string name="auto_stop_off">Выкл.</string>
@@ -337,6 +338,11 @@
     <string name="tool_call_action_respond_to_calendar_event">Ответ на приглашение в календаре</string>
     <string name="tool_call_action_open_named_app">Открытие приложения «%1$s»</string>
     <string name="tool_call_action_generic">Использование инструмента</string>
+    <string name="log_screen_awake_timeout_changed">Время работы экрана изменено: с %1$s до %2$s с</string>
+    <string name="config_screen_awake_timeout_label">Время работы экрана</string>
+    <string name="config_screen_awake_timeout_description">По умолчанию отключено. Если функция включена, уже включённый и разблокированный экран не гаснет во время вызовов MCP и в течение выбранного времени после последнего вызова. Устройство не пробуждается и не разблокируется. Действует после перезапуска сервера.</string>
+    <string name="validation_screen_awake_timeout_not_a_number">Введите целое число секунд.</string>
+    <string name="validation_screen_awake_timeout_range">Введите %1$d (отключено) или число от %2$d до %3$d.</string>
     <string name="config_https_enabled_label">Включить HTTPS</string>
     <string name="config_certificate_title">Сертификат HTTPS</string>
     <string name="config_cert_auto_generated">Самоподписанный (автоматически)</string>
@@ -827,6 +833,7 @@
     <string name="log_specific_bind_address_changed">Конкретный адрес привязки изменен: «%1$s» → «%2$s»</string>
     <string name="log_tunnel_local_port_changed">Локальный порт туннеля изменен: %1$s → %2$s</string>
     <string name="log_subject_auto_start">Автозапуск при загрузке устройства</string>
+    <string name="log_subject_auto_start_on_app_open">Автозапуск при открытии приложения</string>
     <string name="log_subject_hide_from_recents">Скрытие из недавних приложений</string>
     <string name="log_subject_tool_call_indicator">Индикатор вызова инструментов</string>
     <string name="log_certificate_source_changed">Источник сертификата изменен: %1$s → %2$s</string>

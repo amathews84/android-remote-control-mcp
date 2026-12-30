@@ -217,6 +217,7 @@
     <string name="config_token_show">Mostrar token</string>
     <string name="config_token_hide">Ocultar token</string>
     <string name="config_auto_start_label">Iniciar al encender</string>
+    <string name="config_auto_start_on_app_open_label">Iniciar al abrir la app</string>
     <string name="config_auto_stop_label">Detención automática por inactividad</string>
     <string name="config_auto_stop_description">Detiene el servidor MCP cuando no se ejecuta ninguna llamada a herramienta ni comando de shell durante este tiempo.</string>
     <string name="auto_stop_off">Desactivada</string>
@@ -335,6 +336,11 @@
     <string name="tool_call_action_respond_to_calendar_event">Respondiendo a una invitación del calendario</string>
     <string name="tool_call_action_open_named_app">Abriendo %1$s</string>
     <string name="tool_call_action_generic">Usando una herramienta</string>
+    <string name="log_screen_awake_timeout_changed">Tiempo de pantalla activa: de %1$s a %2$s s</string>
+    <string name="config_screen_awake_timeout_label">Tiempo de pantalla activa</string>
+    <string name="config_screen_awake_timeout_description">Desactivado de forma predeterminada. Al activarlo, mantiene encendida una pantalla que ya está encendida y desbloqueada durante las llamadas MCP y por el tiempo seleccionado después de la última. No activa ni desbloquea el dispositivo. Se aplica al reiniciar el servidor.</string>
+    <string name="validation_screen_awake_timeout_not_a_number">Ingresa un número entero de segundos.</string>
+    <string name="validation_screen_awake_timeout_range">Ingresa %1$d (desactivado) o un número entre %2$d y %3$d.</string>
     <string name="config_https_enabled_label">Habilitar HTTPS</string>
     <string name="config_certificate_title">Certificado HTTPS</string>
     <string name="config_cert_auto_generated">Autofirmado automático</string>
@@ -821,6 +827,7 @@
     <string name="log_specific_bind_address_changed">Cambió la dirección de enlace específica: \'%1$s\' → \'%2$s\'</string>
     <string name="log_tunnel_local_port_changed">Cambió el puerto local del túnel: %1$s → %2$s</string>
     <string name="log_subject_auto_start">Inicio automático al encender</string>
+    <string name="log_subject_auto_start_on_app_open">Iniciar al abrir la app</string>
     <string name="log_subject_hide_from_recents">Ocultar de recientes</string>
     <string name="log_subject_tool_call_indicator">Indicador de llamadas a herramientas</string>
     <string name="log_certificate_source_changed">Cambió el origen del certificado: %1$s → %2$s</string>

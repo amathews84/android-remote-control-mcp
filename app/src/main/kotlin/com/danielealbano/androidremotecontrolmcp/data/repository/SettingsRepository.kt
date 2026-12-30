@@ -30,7 +30,8 @@ interface SettingsRepository :
     DownloadSettings,
     ShellSettings,
     ContactsSettings,
-    StarPromptSettings {
+    StarPromptSettings,
+    ScreenAwakeSettings {
     /**
      * Observes the current server configuration. Emits a new [ServerConfig]
      * whenever any setting changes.
@@ -129,6 +130,9 @@ interface SettingsRepository :
 
     /** Updates the auto-start-on-boot preference. */
     suspend fun updateAutoStartOnBoot(enabled: Boolean)
+
+    /** Updates the auto-start-on-app-open preference: whether opening the app starts the server. */
+    suspend fun updateAutoStartOnAppOpen(enabled: Boolean)
 
     /**
      * Updates the minutes without use after which the server stops by itself (0 = never), applied on the next server

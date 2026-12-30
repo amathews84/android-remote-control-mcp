@@ -117,8 +117,6 @@ private fun mapPreferencesToServerConfig(prefs: Preferences): ServerConfig {
     val certificateSourceName = prefs[CERTIFICATE_SOURCE_KEY] ?: CertificateSource.AUTO_GENERATED.name
 
     val tunnelProviderName = prefs[TUNNEL_PROVIDER_KEY] ?: TunnelProviderType.ARC_TUNNEL.name
-    val cloudflareTunnelModeName =
-        prefs[CLOUDFLARE_TUNNEL_MODE_KEY] ?: CloudflareTunnelMode.FREE.name
 
     return ServerConfig(
         port = prefs[PORT_KEY] ?: ServerConfig.DEFAULT_PORT,
@@ -130,26 +128,24 @@ private fun mapPreferencesToServerConfig(prefs: Preferences): ServerConfig {
         tunnelLocalPort = prefs[TUNNEL_LOCAL_PORT_KEY] ?: prefs[PORT_KEY] ?: ServerConfig.DEFAULT_PORT,
         bearerToken = prefs[BEARER_TOKEN_KEY] ?: "",
         autoStartOnBoot = prefs[AUTO_START_KEY] ?: false,
+        autoStartOnAppOpen = prefs[AUTO_START_ON_APP_OPEN_KEY] ?: false,
         autoStopAfterInactivityMinutes = prefs[AUTO_STOP_MINUTES_KEY] ?: ServerConfig.AUTO_STOP_OFF,
         toolCallIndicatorEnabled = prefs[TOOL_CALL_INDICATOR_ENABLED_KEY] ?: true,
         toolCallIndicatorWaitSeconds =
             prefs[TOOL_CALL_INDICATOR_WAIT_SECONDS_KEY] ?: ServerConfig.DEFAULT_TOOL_CALL_INDICATOR_WAIT_SECONDS,
+        screenAwakeTimeoutSeconds = prefs.screenAwakeTimeout(),
         httpsEnabled = prefs[HTTPS_ENABLED_KEY] ?: false,
         certificateSource =
             CertificateSource.entries.firstOrNull { it.name == certificateSourceName }
                 ?: CertificateSource.AUTO_GENERATED,
-        certificateHostname =
-            prefs[CERTIFICATE_HOSTNAME_KEY]
-                ?: ServerConfig.DEFAULT_CERTIFICATE_HOSTNAME,
+        certificateHostname = prefs[CERTIFICATE_HOSTNAME_KEY] ?: ServerConfig.DEFAULT_CERTIFICATE_HOSTNAME,
         tunnelEnabled = prefs[TUNNEL_ENABLED_KEY] ?: false,
         tunnelProvider =
             TunnelProviderType.entries.firstOrNull { it.name == tunnelProviderName }
                 ?: TunnelProviderType.ARC_TUNNEL,
         ngrokAuthtoken = prefs[NGROK_AUTHTOKEN_KEY] ?: "",
         ngrokDomain = prefs[NGROK_DOMAIN_KEY] ?: "",
-        cloudflareTunnelMode =
-            CloudflareTunnelMode.entries.firstOrNull { it.name == cloudflareTunnelModeName }
-                ?: CloudflareTunnelMode.FREE,
+        cloudflareTunnelMode = readCloudflareTunnelMode(prefs[CLOUDFLARE_TUNNEL_MODE_KEY]),
         cloudflareTunnelToken = prefs[CLOUDFLARE_TUNNEL_TOKEN_KEY] ?: "",
         cloudflareTunnelExtraArgs = prefs[CLOUDFLARE_TUNNEL_EXTRA_ARGS_KEY] ?: "",
         cloudflareTunnelRunArgs = prefs[CLOUDFLARE_TUNNEL_RUN_ARGS_KEY] ?: "",
@@ -334,7 +330,8 @@ class SettingsRepositoryImpl
         DownloadSettings by downloadSettings,
         ShellSettings by shellSettings,
         ContactsSettings by contactsSettings,
-        StarPromptSettings by starPromptSettings {
+        StarPromptSettings by starPromptSettings,
+        ScreenAwakeSettings by ScreenAwakeSettingsImpl(dataStore, settingsChangeLogger) {
         override val serverConfig: Flow<ServerConfig> =
             dataStore.data.map { prefs ->
                 mapPreferencesToServerConfig(prefs)
@@ -501,6 +498,10 @@ class SettingsRepositoryImpl
                 prefs[AUTO_START_KEY] = enabled
                 logToggle("auto_start", old, enabled, R.string.log_subject_auto_start)
             }
+        }
+
+        override suspend fun updateAutoStartOnAppOpen(enabled: Boolean) {
+            dataStore.storeAutoStartOnAppOpen(enabled, settingsChangeLogger)
         }
 
         override suspend fun updateAutoStopAfterInactivityMinutes(minutes: Int) =

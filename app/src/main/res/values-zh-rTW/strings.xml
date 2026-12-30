@@ -217,6 +217,7 @@
     <string name="config_token_show">顯示權杖</string>
     <string name="config_token_hide">隱藏權杖</string>
     <string name="config_auto_start_label">開機時自動啟動</string>
+    <string name="config_auto_start_on_app_open_label">開啟應用程式時自動啟動</string>
     <string name="config_auto_stop_label">閒置後自動停止</string>
     <string name="config_auto_stop_description">如果在這段時間內沒有執行任何工具呼叫或 Shell 指令，就停止 MCP 伺服器。</string>
     <string name="auto_stop_off">關閉</string>
@@ -331,6 +332,11 @@
     <string name="tool_call_action_respond_to_calendar_event">正在回覆日曆邀請</string>
     <string name="tool_call_action_open_named_app">正在開啟「%1$s」</string>
     <string name="tool_call_action_generic">正在使用工具</string>
+    <string name="log_screen_awake_timeout_changed">螢幕常亮時間已變更：%1$s 秒 → %2$s 秒</string>
+    <string name="config_screen_awake_timeout_label">螢幕常亮時間</string>
+    <string name="config_screen_awake_timeout_description">預設停用。啟用後，在 MCP 呼叫期間及最後一次呼叫後的所選時間內，讓已亮起且已解鎖的螢幕保持亮起。不會喚醒或解鎖裝置。重新啟動伺服器後生效。</string>
+    <string name="validation_screen_awake_timeout_not_a_number">請輸入整數秒數。</string>
+    <string name="validation_screen_awake_timeout_range">請輸入 %1$d（停用）或 %2$d 至 %3$d 之間的數字。</string>
     <string name="config_https_enabled_label">啟用 HTTPS</string>
     <string name="config_certificate_title">HTTPS 憑證</string>
     <string name="config_cert_auto_generated">自動產生的自行簽署憑證</string>
@@ -809,6 +815,7 @@
     <string name="log_specific_bind_address_changed">特定繫結位址已變更：「%1$s」→「%2$s」</string>
     <string name="log_tunnel_local_port_changed">通道本機通訊埠已變更：%1$s → %2$s</string>
     <string name="log_subject_auto_start">開機時自動啟動</string>
+    <string name="log_subject_auto_start_on_app_open">開啟應用程式時自動啟動</string>
     <string name="log_subject_hide_from_recents">從最近使用的應用程式中隱藏</string>
     <string name="log_subject_tool_call_indicator">工具呼叫指示器</string>
     <string name="log_certificate_source_changed">憑證來源已變更：%1$s → %2$s</string>

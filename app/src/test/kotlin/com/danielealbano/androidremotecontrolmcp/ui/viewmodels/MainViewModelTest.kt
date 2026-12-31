@@ -20,7 +20,6 @@ import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reaso
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.DOWNLOAD_TIMEOUT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.FILE_SIZE_LIMIT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.PORT_OUT_OF_RANGE
-import com.danielealbano.androidremotecontrolmcp.data.model.SettingProblem.Reason.TOOL_CALL_INDICATOR_WAIT_OUT_OF_RANGE
 import com.danielealbano.androidremotecontrolmcp.data.model.StorageLocation
 import com.danielealbano.androidremotecontrolmcp.data.model.ToolPermissionsConfig
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelEndpoint
@@ -28,7 +27,6 @@ import com.danielealbano.androidremotecontrolmcp.data.model.TunnelProviderType
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelStatus
 import com.danielealbano.androidremotecontrolmcp.data.model.invalidSetting
 import com.danielealbano.androidremotecontrolmcp.data.repository.SettingsRepository
-import com.danielealbano.androidremotecontrolmcp.data.repository.validatedScreenAwakeTimeout
 import com.danielealbano.androidremotecontrolmcp.mcp.ListenerSettingsCheck
 import com.danielealbano.androidremotecontrolmcp.mcp.McpListenerRules
 import com.danielealbano.androidremotecontrolmcp.mcp.oauth.OAuthApprovalCoordinator
@@ -129,9 +127,6 @@ class MainViewModelTest {
         every { settingsRepository.registerCardDismissed } returns registerCardDismissedFlow
         starPromptDueFlow = MutableStateFlow(false)
         every { settingsRepository.starPromptDue } returns starPromptDueFlow
-        every { settingsRepository.validateScreenAwakeTimeout(any()) } answers {
-            validatedScreenAwakeTimeout(firstArg<Int>())
-        }
 
         tunnelManager = mockk(relaxed = true)
         every { tunnelManager.tunnelStatus } returns tunnelStatusFlow
@@ -160,42 +155,12 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `screen awake input validates without writing invalid values`() =
+    fun `the screen-awake time chosen on the slider is saved`() =
         runTest {
+            viewModel.updateScreenAwakeTimeout(300)
             advanceUntilIdle()
-            listOf("", "abc", "-1", "59", "172801", "2147483648").forEach { input ->
-                viewModel.updateScreenAwakeTimeout(input)
-                advanceUntilIdle()
-                val expected =
-                    if (input.toIntOrNull() == null) {
-                        UiText(R.string.validation_screen_awake_timeout_not_a_number)
-                    } else {
-                        UiText(
-                            R.string.validation_screen_awake_timeout_range,
-                            listOf(
-                                ServerConfig.DEFAULT_SCREEN_AWAKE_TIMEOUT_SECONDS,
-                                ServerConfig.MIN_SCREEN_AWAKE_TIMEOUT_SECONDS,
-                                ServerConfig.MAX_SCREEN_AWAKE_TIMEOUT_SECONDS,
-                            ),
-                        )
-                    }
-                assertEquals(expected, viewModel.screenAwakeTimeoutError.value)
-            }
-            coVerify(exactly = 0) { settingsRepository.updateScreenAwakeTimeout(any()) }
-            viewModel.updateScreenAwakeTimeout("60")
-            advanceUntilIdle()
-            assertNull(viewModel.screenAwakeTimeoutError.value)
-            coVerify(exactly = 1) { settingsRepository.updateScreenAwakeTimeout(60) }
-        }
 
-    @Test
-    fun `screen awake input follows persisted config updates`() =
-        runTest {
-            advanceUntilIdle()
-            assertEquals("0", viewModel.screenAwakeTimeoutInput.value)
-            configFlow.value = configFlow.value.copy(screenAwakeTimeoutSeconds = 300)
-            advanceUntilIdle()
-            assertEquals("300", viewModel.screenAwakeTimeoutInput.value)
+            coVerify(exactly = 1) { settingsRepository.updateScreenAwakeTimeout(300) }
         }
 
     @AfterEach
@@ -1345,7 +1310,7 @@ class MainViewModelTest {
         runTest {
             advanceUntilIdle()
             every { settingsRepository.validateToolCallIndicatorWaitSeconds(61) } returns
-                invalidSetting(TOOL_CALL_INDICATOR_WAIT_OUT_OF_RANGE, "Out of range", 0, 60)
+                Result.failure(IllegalArgumentException("Out of range"))
 
             viewModel.updateToolCallIndicatorWaitSeconds(61)
             advanceUntilIdle()
